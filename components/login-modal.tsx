@@ -1,4 +1,4 @@
-
+import{create client} from'@/lib/supabase/client'//adjust path if your supabase client lives in @/lib/supabase
 'use client'
 
 import * as React from 'react'
