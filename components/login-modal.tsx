@@ -44,34 +44,43 @@ export function LoginModal({
   const router = useRouter()
   const [mode, setMode] = React.useState<Mode>(defaultMode)
   const [pending, setPending] = React.useState<Mode | null>(null)
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
 
   React.useEffect(() => {
-    if (open) setMode(defaultMode)
+    if (open) {
+      setMode(defaultMode)
+      setErrorMessage(null)
+    }
   }, [open, defaultMode])
 
   async function handleSubmit(event: React.FormEvent, target: Mode) {
     event.preventDefault()
     setPending(target)
+    setErrorMessage(null)
 
-    const supabase = createClient()
-    
-    // Read inputs from form or state
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,      // ensure your form's email state/input variable name matches
-      password,   // ensure your form's password state/input variable name matches
-    })
+    const form = new FormData(event.currentTarget as HTMLFormElement)
+    const email = String(form.get(`${target}-email`) ?? '')
+    const password = String(form.get(`${target}-password`) ?? '')
 
-    setPending(null)
+    try {
+      const supabase = createClient() // expects your client factory to return a configured client
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
-    if (error) {
-      alert(error.message) // Show wrong password or invalid account error
-      return
+      setPending(null)
+
+      if (error) {
+        setErrorMessage(error.message)
+        return
+      }
+
+      // If successful, close modal and navigate to destination
+      onOpenChange(false)
+      const destination = target === 'admin' ? '/portal/admin' : '/portal/client'
+      router.push(destination)
+    } catch (err: any) {
+      setPending(null)
+      setErrorMessage(err?.message ?? 'Unexpected error')
     }
-
-    // If successful, close modal and navigate to destination
-    onOpenChange(false)
-    const destination = target === 'admin' ? '/portal/admin' : '/portal/client'
-    router.push(destination)
   }
 
   return (
@@ -135,9 +144,13 @@ export function LoginModal({
           ))}
         </Tabs>
 
-        <p className="text-xs text-muted-foreground">
-          Simulated authentication. No credentials are transmitted or stored.
-        </p>
+        {errorMessage ? (
+          <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Simulated authentication. No credentials are transmitted or stored.
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   )
