@@ -45,13 +45,27 @@ export function LoginModal({
   const [mode, setMode] = React.useState<Mode>(defaultMode)
   const [pending, setPending] = React.useState<Mode | null>(null)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
+  const [showPassword, setShowPassword] = React.useState(false)
 
   React.useEffect(() => {
     if (open) {
       setMode(defaultMode)
       setErrorMessage(null)
+
+      // focus the email input for the current mode for better UX
+      setTimeout(() => {
+        const el = document.getElementById(`${defaultMode}-email`) as HTMLInputElement | null
+        el?.focus()
+      }, 0)
     }
   }, [open, defaultMode])
+
+  React.useEffect(() => {
+    // When the active tab changes, focus its email input
+    const el = document.getElementById(`${mode}-email`) as HTMLInputElement | null
+    el?.focus()
+    setShowPassword(false)
+  }, [mode])
 
   async function handleSubmit(event: React.FormEvent, target: Mode) {
     event.preventDefault()
@@ -118,25 +132,46 @@ export function LoginModal({
                     <FieldLabel htmlFor={`${key}-email`}>Work email</FieldLabel>
                     <Input
                       id={`${key}-email`}
+                      name={`${key}-email`}
                       type="email"
                       defaultValue={PRESETS[key].email}
                       autoComplete="email"
+                      disabled={pending !== null}
                     />
                   </Field>
-                  <Field>
-                    <FieldLabel htmlFor={`${key}-password`}>Passphrase</FieldLabel>
-                    <Input
-                      id={`${key}-password`}
-                      type="password"
-                      defaultValue="prototype-access"
-                      autoComplete="current-password"
-                    />
+                  <Field className="flex items-center gap-2">
+                    <div className="flex-1">
+                      <FieldLabel htmlFor={`${key}-password`}>Passphrase</FieldLabel>
+                      <Input
+                        id={`${key}-password`}
+                        name={`${key}-password`}
+                        type={showPassword ? 'text' : 'password'}
+                        defaultValue="prototype-access"
+                        autoComplete="current-password"
+                        disabled={pending !== null}
+                      />
+                    </div>
+                    <div className="mt-6">
+                      <button
+                        type="button"
+                        className="text-sm text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowPassword((s) => !s)}
+                        aria-pressed={showPassword}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? 'Hide' : 'Show'}
+                      </button>
+                    </div>
                   </Field>
                   <Button type="submit" className="w-full" disabled={pending !== null}>
                     {pending === key ? (
-                      <Loader2 data-icon="inline-start" className="animate-spin" />
-                    ) : null}
-                    {pending === key ? 'Verifying…' : `Enter ${PRESETS[key].label}`}
+                      <>
+                        <Loader2 data-icon="inline-start" className="animate-spin mr-2 inline-block" />
+                        Signing in…
+                      </>
+                    ) : (
+                      `Enter ${PRESETS[key].label}`
+                    )}
                   </Button>
                 </FieldGroup>
               </form>
@@ -144,13 +179,15 @@ export function LoginModal({
           ))}
         </Tabs>
 
-        {errorMessage ? (
-          <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            Simulated authentication. No credentials are transmitted or stored.
-          </p>
-        )}
+        <div aria-live="polite" className="mt-2">
+          {errorMessage ? (
+            <p className="text-sm text-destructive">{errorMessage}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Authentication is handled via Supabase. Credentials are not stored by the UI.
+            </p>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )
