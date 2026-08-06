@@ -48,7 +48,7 @@ export function LoginModal({
     if (open) setMode(defaultMode)
   }, [open, defaultMode])
 
-  function handleSubmit(event: React.FormEvent, target: Mode) {
+
     event.preventDefault()
     setPending(target)
     window.setTimeout(() => {
