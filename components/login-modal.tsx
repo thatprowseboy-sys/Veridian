@@ -47,14 +47,29 @@ export function LoginModal({
     if (open) setMode(defaultMode)
   }, [open, defaultMode])
 
-  function handleSubmit(event: React.FormEvent, target: Mode) {
+  async function handleSubmit(event: React.FormEvent, target: Mode) {
     event.preventDefault()
     setPending(target)
-    window.setTimeout(() => {
-      setPending(null)
-      onOpenChange(false)
-      router.push(PRESETS[target].destination)
-    }, 620)
+
+    const supabase = createClient()
+    
+    // Read inputs from form or state
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,      // ensure your form's email state/input variable name matches
+      password,   // ensure your form's password state/input variable name matches
+    })
+
+    setPending(null)
+
+    if (error) {
+      alert(error.message) // Show wrong password or invalid account error
+      return
+    }
+
+    // If successful, close modal and navigate to destination
+    onOpenChange(false)
+    const destination = target === 'admin' ? '/portal/admin' : '/portal/client'
+    router.push(destination)
   }
 
   return (
