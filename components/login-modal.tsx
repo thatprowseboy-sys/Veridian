@@ -1,4 +1,3 @@
-import{create client} from'@/lib/supabase/client'//adjust path if your supabase client lives in @/lib/supabase
 'use client'
 
 import * as React from 'react'
@@ -48,7 +47,7 @@ export function LoginModal({
     if (open) setMode(defaultMode)
   }, [open, defaultMode])
 
-
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>, target: Mode) {
     event.preventDefault()
     setPending(target)
     window.setTimeout(() => {

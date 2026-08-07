@@ -13,7 +13,7 @@ export function PortalShell({
   eyebrow: string
   title: string
   subtitle: string
-  activeView: 'client' | 'admin'
+  activeView: 'client' | 'admin' | 'intelligence'
   children: React.ReactNode
 }) {
   return (
@@ -43,6 +43,14 @@ export function PortalShell({
               nativeButton={false}
             >
               Advisor view
+            </Button>
+            <Button
+              size="sm"
+              variant={activeView === 'intelligence' ? 'secondary' : 'ghost'}
+              render={<Link href="/portal/intelligence" />}
+              nativeButton={false}
+            >
+              Intelligence
             </Button>
           </div>
 
