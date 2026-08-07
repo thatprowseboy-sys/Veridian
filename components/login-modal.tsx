@@ -1,6 +1,7 @@
+'use client'
 import { createClient } from '@/lib/supabase/client' // Adjust path if your Supabase client lives in @/lib/supabase
 
-'use client'
+
 
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
